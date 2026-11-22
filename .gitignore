@@ -1,10 +1,6 @@
-# OS
+__pycache__/
+*.py[cod]
 .DS_Store
-Thumbs.db
-
-# internal
-docs/*
-NOTES
-
-# claude code personal settings
-.claude/settings.local.json
+.index.*.tmp
+.script.js.*.tmp
+.ruff_cache/
