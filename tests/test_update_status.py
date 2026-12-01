@@ -35,6 +35,14 @@ class UpdateStatusTests(unittest.TestCase):
             self.assertIn('["Spirit", 95]', script_path.read_text(encoding="utf-8"))
             self.assertIn('["Eros", 0]', script_path.read_text(encoding="utf-8"))
             self.assertIn("A &lt;new&gt; &amp; clear status", index_path.read_text(encoding="utf-8"))
+            updated_page = index_path.read_text(encoding="utf-8")
+            self.assertIn(
+                '<p class="status">A &lt;new&gt; &amp; clear status'
+                '<span class="cursor" aria-hidden="true">_</span></p>',
+                updated_page,
+            )
+            self.assertNotIn("Existing", updated_page)
+            self.assertNotIn("status-history", updated_page)
 
     def test_blank_answers_keep_values(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:

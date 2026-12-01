@@ -14,7 +14,7 @@ INDEX = ROOT / "index.html"
 SCRIPT = ROOT / "scripts" / "script.js"
 STATS_START = re.compile(r"(?m)^(\s*const STATS = \[\n)(.*?)(^\s*\];)", re.DOTALL)
 STAT_LINE = re.compile(r'^(\s*\["([^"]+)",\s*)([^\]]+)(\],?\s*)$')
-STATUS_LINE = re.compile(r'(<p class="status">)(.*?)(<span class="cursor")', re.DOTALL)
+STATUS_LINE = re.compile(r'(<p class="status">)(.*?)(</p>)', re.DOTALL)
 STAT_EMOJIS = {
     "Spirit": "✨",
     "Vitality": "🌱",
@@ -78,7 +78,10 @@ def main() -> int:
     stats_match = STATS_START.search(source)
     status_match = STATUS_LINE.search(page)
     if not stats_match or not status_match:
-        print("Could not find the STATS array in script.js or current status phrase in index.html.", file=sys.stderr)
+        print(
+            "Could not find the STATS array in script.js or current status in index.html.",
+            file=sys.stderr,
+        )
         return 1
 
     print_intro()
@@ -100,7 +103,8 @@ def main() -> int:
             invalid_kept.append(name)
         updated_lines.append(f"{prefix}{value}{suffix}" + ("\n" if line.endswith("\n") else ""))
 
-    current_status = unescape(re.sub(r"<[^>]*>", "", status_match.group(2)))
+    status_text = re.sub(r'<span class="cursor"[^>]*>.*?</span>', "", status_match.group(2), flags=re.DOTALL)
+    current_status = unescape(re.sub(r"<[^>]*>", "", status_text)).strip()
     prompt = style("📝 Current status", "yellow", bold=True)
     new_status = input(f"{prompt} ({current_status}; Enter keeps): ").strip()
     if not new_status:
@@ -113,9 +117,14 @@ def main() -> int:
 
     updated_stats = stats_match.group(1) + "".join(updated_lines) + stats_match.group(3)
     source = source[:stats_match.start()] + updated_stats + source[stats_match.end():]
-    updated_status = status_match.group(1) + escape(new_status, quote=False) + status_match.group(3)
-    page = page[:status_match.start()] + updated_status + page[status_match.end():]
-
+    if new_status != current_status:
+        updated_status = (
+            status_match.group(1)
+            + escape(new_status, quote=False)
+            + '<span class="cursor" aria-hidden="true">_</span>'
+            + status_match.group(3)
+        )
+        page = page[:status_match.start()] + updated_status + page[status_match.end():]
     # Atomic replacement keeps either file intact if the process is interrupted.
     atomic_write(SCRIPT, source)
     atomic_write(INDEX, page)

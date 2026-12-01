@@ -1,12 +1,12 @@
     // Edit the numbers here; each heart's fill and colour follow from them.
     const STATS = [
-      ["Spirit", 80],
-      ["Vitality", 80],
-      ["Clarity", 90],
-      ["Happiness", 54],
-      ["Optimism", 100],
-      ["Agape", 100],
-      ["Eros", 1],
+      ["Spirit", 70],
+      ["Vitality", 70],
+      ["Clarity", 70],
+      ["Happiness", 70],
+      ["Optimism", 70],
+      ["Agape", 70],
+      ["Eros", 70],
     ];
 
     const SHAPE = "M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v3h-1v1h-1v1h-1v1h-1v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V5H0V2h1V1h1z";
