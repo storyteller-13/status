@@ -1,6 +1,1 @@
-__pycache__/
-*.py[cod]
 .DS_Store
-.index.*.tmp
-.script.js.*.tmp
-.ruff_cache/

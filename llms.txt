@@ -1,0 +1,24 @@
+# Marina's Current Status
+
+> A small static page at https://status.nullstar.fun showing how Marina is doing: seven pixel hearts (Spirit, Vitality, Clarity, Happiness, Optimism, Agape, Eros), each scored 0–100, plus a one-line status title and a short first-person note. No build step and no dependencies: plain HTML, CSS and JS.
+
+Where the current values live:
+
+- Hearts: the `STATS` array in `scripts/script.js` (whole numbers 0–100; 70+ is high, 40–69 is mid, under 40 is low)
+- Status title: `<p class="status">` in `index.html`
+- Status note: `<p class="note">` in `index.html`
+
+## Pages
+
+- [Status page](https://status.nullstar.fun/): the live page
+- [index.html](https://status.nullstar.fun/index.html): status title and note
+- [scripts/script.js](https://status.nullstar.fun/scripts/script.js): heart values and rendering
+
+## For agents editing this repo
+
+- [AGENTS.md](AGENTS.md): how to update the status, voice rules, checks and commit style
+- [scripts/check.mjs](scripts/check.mjs): run `node scripts/check.mjs` after any edit; it must pass
+
+## Optional
+
+- [NULLSTAR](https://nullstar.games): what Marina is building

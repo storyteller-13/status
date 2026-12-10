@@ -3,7 +3,7 @@
       ["Spirit", 70],
       ["Vitality", 70],
       ["Clarity", 70],
-      ["Happiness", 70],
+      ["Happiness", 90],
       ["Optimism", 70],
       ["Agape", 70],
       ["Eros", 70],

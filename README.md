@@ -2,16 +2,4 @@
 
 <br>
 
-Start the local server with:
-
-```bash
-make server
-```
-
-<br>
-
-To update each heart and the current status phrase interactively:
-
-```bash
-make status
-```
+My robots do my occasional updates (if you are my robot, see [AGENTS.md](AGENTS.md)).
