@@ -11,9 +11,47 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - run: node --check scripts/script.js
       - run: node scripts/check.mjs
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Serve the page and check it and its assets answer
+        run: |
+          set -euo pipefail
+          port=8022
+          base="http://127.0.0.1:$port"
+          python3 -m http.server --bind 127.0.0.1 "$port" > server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 50); do
+            curl -fs -o /dev/null "$base/" && break
+            sleep 0.2
+          done
+          check() {
+            local path="$1" want_text="$2" body code
+            body="$(mktemp)"
+            code="$(curl -sS --max-time 10 -o "$body" -w '%{http_code}' "$base$path")"
+            if [ "$code" != 200 ] || ! grep -qF -- "$want_text" "$body"; then
+              echo "::error::$path: got HTTP $code, wanted 200 containing '$want_text'"
+              cat server.log
+              exit 1
+            fi
+            echo "ok   $path -> $code, contains '$want_text'"
+          }
+          check /                   "<title>Marina's Current Status"
+          check /                   '<p class="status">'
+          check /css/styles.css     '{'
+          check /scripts/script.js  'STATS'
+          check /llms.txt           'status'
